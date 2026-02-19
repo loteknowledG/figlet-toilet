@@ -200,7 +200,7 @@ class App(tk.Tk):
                 pass
         font_name = fonts[self.current_index]
         # If toilet mode is enabled and available, invoke toilet and render ANSI colors inside Text
-        if getattr(self, 'toilet_var', tk.BooleanVar(value=False)).get() and TOILET_BIN:
+        if getattr(self, 'toilet_var', tk.BooleanVar(value=False)).get() and TOILET_CMD:
             filt = (self.filter_var.get() or 'none').strip()
             # build command using TOILET_CMD (may be ['toilet'] or ['wsl','toilet'])
             cmd = list(TOILET_CMD)
@@ -335,7 +335,22 @@ class App(tk.Tk):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description='Figlet GUI viewer')
+    ap.add_argument('--toilet', action='store_true', help='Start with Toilet mode enabled')
+    ap.add_argument('--filter', '-f', default=None, help='Toilet filter to select (metal, gay, mirror, border)')
+    ap.add_argument('--text', '-t', default=None, help='Initial text to render')
+    args = ap.parse_args()
+
     app = App()
+    # apply CLI options if provided
+    if args.text:
+        app.input_var.set(args.text)
+    if args.toilet and getattr(app, 'toilet_var', None) is not None:
+        app.toilet_var.set(True)
+        if args.filter:
+            app.filter_var.set(args.filter)
+    app.render_text()
     app.mainloop()
 
 if __name__ == '__main__':
