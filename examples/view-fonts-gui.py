@@ -29,17 +29,36 @@ fonts.sort()
 # detect `toilet` binary availability (local or via WSL)
 TOILET_BIN = shutil.which('toilet')
 TOILET_CMD = None
+TOILET_DESC = None
 if TOILET_BIN:
     TOILET_CMD = [TOILET_BIN]
+    TOILET_DESC = 'local'
 else:
-    # try WSL
+    # try WSL (check default distro first, then probe installed distros)
     if shutil.which('wsl'):
         try:
+            # check default WSL (works if toilet is installed in the default distro)
             p = subprocess.run(['wsl', 'which', 'toilet'], capture_output=True, text=True)
             if p.returncode == 0 and p.stdout.strip():
                 TOILET_CMD = ['wsl', 'toilet']
+                TOILET_DESC = 'WSL (default)'
+            else:
+                # enumerate distros and probe each one (handles non-default distro installs)
+                q = subprocess.run(['wsl', '-l', '-q'], capture_output=True, text=True)
+                if q.returncode == 0 and q.stdout:
+                    out = q.stdout
+                    # some Windows `wsl -l -q` output contains NUL bytes (UTF-16-like) — normalize
+                    if '\x00' in out:
+                        out = out.replace('\x00', '')
+                    for distro in [d.strip() for d in out.splitlines() if d.strip()]:
+                        r = subprocess.run(['wsl', '-d', distro, '--', 'which', 'toilet'], capture_output=True, text=True)
+                        if r.returncode == 0 and r.stdout.strip():
+                            TOILET_CMD = ['wsl', '-d', distro, '--', 'toilet']
+                            TOILET_DESC = f'WSL:{distro}'
+                            break
         except Exception:
             TOILET_CMD = None
+            TOILET_DESC = None
 
 TOILET_FILTERS = ['none', 'metal', 'gay', 'mirror', 'border']
 
@@ -98,6 +117,10 @@ class App(tk.Tk):
         save_btn = ttk.Button(left, text='Save rendering', command=self.save_rendering)
         save_btn.pack(fill='x', pady=(6,0))
 
+        # Clear button (clears input + output)
+        clear_btn = ttk.Button(left, text='Clear output', command=self.clear_output)
+        clear_btn.pack(fill='x', pady=(6,0))
+
         right = ttk.Frame(frm)
         right.pack(side='right', fill='both', expand=True)
 
@@ -112,7 +135,13 @@ class App(tk.Tk):
 
         # Toilet mode toggle + filter selector
         self.toilet_var = tk.BooleanVar(value=False)
-        toilet_cb = ttk.Checkbutton(top, text='Use toilet (ANSI colors)', variable=self.toilet_var, command=self.render_text)
+        # show availability / origin (local vs WSL distro) in the checkbox label
+        toilet_label = 'Use toilet (ANSI colors)'
+        if TOILET_CMD:
+            toilet_label = f'Use toilet ({TOILET_DESC})' if TOILET_DESC else 'Use toilet (available)'
+        else:
+            toilet_label = 'Use toilet (not available)'
+        toilet_cb = ttk.Checkbutton(top, text=toilet_label, variable=self.toilet_var, command=self.render_text)
         toilet_cb.pack(side='left', padx=8)
         self.filter_var = tk.StringVar(value='none')
         self.filter_combo = ttk.Combobox(top, values=TOILET_FILTERS, textvariable=self.filter_var, width=8, state='readonly')
@@ -120,7 +149,6 @@ class App(tk.Tk):
         if not TOILET_CMD:
             toilet_cb.state(['disabled'])
             self.filter_combo.state(['disabled'])
-            toilet_cb.config(text='Use toilet (not available)')
 
         # monospace Text widget for output
         mono = tkfont.nametofont('TkFixedFont') if 'TkFixedFont' in tkfont.names() else ('Courier', 10)
@@ -180,12 +208,27 @@ class App(tk.Tk):
         self.input.bind('<Return>', lambda e: self.render_text())
         # Double-click font -> render
         self.lst.bind('<Double-Button-1>', lambda e: self.render_text())
+        # Clear (input + output)
+        self.bind('<Control-l>', lambda e: (self.clear_output(), 'break'))
+        # Allow focusing input with Ctrl+F
+        self.bind('<Control-f>', lambda e: (self.input.focus_set(), 'break'))
 
     def save_rendering(self):
         txt = self._rendered
         with open(OUT_FILE, 'w', encoding='utf8') as fh:
             fh.write(txt)
         messagebox.showinfo('Saved', f'Saved current rendering to:\n{OUT_FILE}')
+
+    def clear_output(self):
+        """Clear the input field and the output area."""
+        try:
+            self.input_var.set('')
+            self._rendered = ''
+            self.output.config(state='normal')
+            self.output.delete('1.0', 'end')
+            self.output.config(state='disabled')
+        except Exception as e:
+            messagebox.showerror('Error', f'Could not clear output: {e}')
 
     def render_text(self):
         text = self.input_var.get() or ' '
