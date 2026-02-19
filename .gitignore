@@ -12,3 +12,4 @@ venv/
 # common
 *.log
 .DS_Store
+/examples
