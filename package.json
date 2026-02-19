@@ -1,0 +1,13 @@
+{
+  "name": "figlet-toilet",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "example": "node examples/node-figlet-toilet.js",
+    "test-node": "node tests/node-test.js",
+    "start": "node examples/node-figlet-toilet.js"
+  },
+  "dependencies": {
+    "figlet": "^1.5.2"
+  }
+}

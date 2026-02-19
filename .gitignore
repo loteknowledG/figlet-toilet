@@ -1,0 +1,14 @@
+# ignore example-generated outputs
+examples/out-*.txt
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+
+# common
+*.log
+.DS_Store
