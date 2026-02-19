@@ -5,9 +5,12 @@
   "scripts": {
     "example": "node examples/node-figlet-toilet.js",
     "test-node": "node tests/node-test.js",
-    "start": "node examples/node-figlet-toilet.js"
+    "start": "node examples/node-figlet-toilet.js",
+    "web": "node examples/web-server.js",
+    "build:docs": "node scripts/copy-web-to-docs.js"
   },
   "dependencies": {
+    "express": "^5.2.1",
     "figlet": "^1.5.2"
   }
 }
