@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>figlet — Web UI (client)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>figlet — Web UI (client)</h1>
+
+    <section class="controls">
+      <label>
+        Text
+        <textarea id="text">Hello</textarea>
+      </label>
+
+      <label>
+        Program
+        <select id="program">
+          <option value="figlet-client">figlet (client)</option>
+          <option value="figlet-server">figlet (server)</option>
+          <option value="toilet" disabled>toilet (server-only)</option>
+        </select>
+      </label>
+
+      <label>
+        Font
+        <select id="font"></select>
+        <div class="hint" id="font-hint">Client-side fonts (limited)</div>
+      </label>
+
+      <div class="buttons">
+        <button id="render">Render</button>
+        <button id="download">Download .txt</button>
+      </div>
+    </section>
+
+    <section id="outputWrapper">
+      <pre id="output" class="output"></pre>
+    </section>
+
+    <p class="help">This UI renders using a client-side figlet implementation (works offline / in Electron). Client fonts come from the figlet bundle and missing fonts are lazy-loaded from jsDelivr; if you run the bundled server (`npm run web`) the UI can use server-side fonts and the `toilet` binary.</p>
+  </main>
+
+  <!-- figlet (client) + ansi converter -->
+  <script src="https://cdn.jsdelivr.net/npm/figlet@1.10.0/figlet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ansi_up@5/ansi_up.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
