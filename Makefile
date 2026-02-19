@@ -33,6 +33,17 @@ example-py:
 example-toilet:
 	bash examples/toilet-fonts.sh
 
+view:
+	python3 examples/view-fonts.py
+
+view-gui:
+	@echo "Start the GUI font viewer (Tkinter)"
+	python3 examples/view-fonts-gui.py
+
+view-lotek:
+	@echo "Open interactive viewer for examples/all-lotek/ (Up/Down, k/j, q to quit)"
+	python examples/view-lotek.py
+
 # Run all tests (system + fallbacks)
 test:
 	bash tests/run-tests.sh

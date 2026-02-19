@@ -101,13 +101,19 @@ make view
 
 - `examples/view-fonts-gui.py` — **GUI viewer (Tkinter)**
   - Type text in the input box and select fonts from the list. Use Prev/Next buttons or search to find fonts.
-  - **Toilet mode:** enable "Use toilet (ANSI colors)" to render using the system `toilet` binary (shows colored/filtered toilet art inside the GUI). Choose a filter from the dropdown (e.g. `metal`, `gay`, `mirror`, `border`). The option is disabled when `toilet` is not installed.
+  - **Toilet mode:** enable "Use toilet (ANSI colors)" to render using the system `toilet` binary (shows colored/filtered toilet art inside the GUI). The checkbox will show the origin (example: `Use toilet (WSL:Ubuntu)`).
+    - New: a **WSL distro** selector appears when multiple WSL distros are installed so you can pick which distro to run `toilet` from.
+    - System/Toilet fonts (e.g. `mono12`) are now merged into the font list and visually marked as `(<font> (toilet-only))` when they're not available to `pyfiglet`.
   - Save the current rendering with the **Save rendering** button (output: `examples/view-fonts-output.txt`).
+  - **Export PNG:** use the **Export PNG** button to save the current rendering as a PNG (requires `Pillow`; the button is enabled and will prompt to install Pillow if missing).
+  - **Font size:** use the `Size` spinbox (next to the input) to change the preview font size — updates live.
   - **Dark mode:** the GUI includes a "Dark mode (green)" toggle (default ON) — this sets a black background with green ASCII text for an authentic terminal look.
 
 ```bash
 # start GUI viewer
 python examples/view-fonts-gui.py
+# start GUI with Toilet mode enabled and a filter
+python examples/view-fonts-gui.py --toilet --filter metal
 # or use Makefile shortcut
 make view-gui
 ```
